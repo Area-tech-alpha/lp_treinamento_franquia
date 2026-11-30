@@ -135,6 +135,24 @@ export function LeadForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (res.status === 400) {
+        // Servidor recusou campos que a pessoa preenche: erro no campo certo.
+        const data = (await res.json().catch(() => null)) as {
+          fields?: Partial<Record<string, string[]>>;
+        } | null;
+        const next: Errors = {};
+        for (const f of FIELD_ORDER) {
+          const msg = data?.fields?.[f]?.[0];
+          if (msg) next[f] = msg;
+        }
+        const first = FIELD_ORDER.find((f) => next[f]);
+        if (first) {
+          setErrors(next);
+          setStatus("idle");
+          formRef.current?.querySelector<HTMLElement>(`[data-field="${first}"]`)?.focus();
+          return;
+        }
+      }
       if (!res.ok) throw new Error(String(res.status));
       storeLeadEventId(eventId);
       router.push("/obrigado");

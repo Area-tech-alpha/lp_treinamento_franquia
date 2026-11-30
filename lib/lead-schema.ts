@@ -3,8 +3,15 @@ import { leadOptions } from "@/content/abs";
 import { PHONE_PATTERN } from "@/lib/phone";
 import { ATTRIBUTION_KEYS } from "@/lib/utm";
 
+/**
+ * Texto técnico (atribuição, página, ids): NUNCA barra o lead. Valor fora do
+ * formato vira "" e texto longo é cortado em vez de rejeitado.
+ */
 const optionalText = (max: number) =>
-  z.string().trim().max(max).optional().default("");
+  z
+    .unknown()
+    .optional()
+    .transform((v) => (typeof v === "string" ? v.trim().slice(0, max) : ""));
 
 /** Campos preenchidos pela pessoa (validados no navegador e no servidor). */
 export const leadFields = {
@@ -33,11 +40,11 @@ export const leadFields = {
 /** Corpo do POST /api/lead: campos + atribuição + página de envio. */
 export const leadSchema = z.object({
   ...leadFields,
-  ...(Object.fromEntries(ATTRIBUTION_KEYS.map((k) => [k, optionalText(1000)])) as Record<
+  ...(Object.fromEntries(ATTRIBUTION_KEYS.map((k) => [k, optionalText(2000)])) as Record<
     (typeof ATTRIBUTION_KEYS)[number],
     ReturnType<typeof optionalText>
   >),
-  pagina_envio: optionalText(1000),
+  pagina_envio: optionalText(2000),
   // event_id do Lead (UUID gerado no navegador): o mesmo vai no pixel e na CAPI.
   event_id: optionalText(64),
   // honeypot anti-spam: se vier preenchido, a API descarta em silêncio

@@ -48,13 +48,17 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
+    console.warn("[api/lead] Validação falhou", ["(json inválido)"]);
     return Response.json({ ok: false, error: "invalid_json" }, { status: 400 });
   }
 
   const parsed = leadSchema.safeParse(body);
   if (!parsed.success) {
+    const fields = z.flattenError(parsed.error).fieldErrors;
+    // Só os nomes dos campos: nunca os valores (dados do lead).
+    console.warn("[api/lead] Validação falhou", Object.keys(fields));
     return Response.json(
-      { ok: false, error: "validation", fields: z.flattenError(parsed.error).fieldErrors },
+      { ok: false, error: "validation", fields },
       { status: 400 },
     );
   }
