@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { form, leadOptions } from "@/content/abs";
-import { leadSchema } from "@/lib/lead-schema";
-import { maskPhone } from "@/lib/phone";
+import { leadFields, leadSchema } from "@/lib/lead-schema";
+import { maskPhone, PHONE_MAX_LENGTH } from "@/lib/phone";
 import { newEventId, storeLeadEventId } from "@/lib/meta-lead-event";
 import { ATTRIBUTION_KEYS, getAttribution } from "@/lib/utm";
 import { buttonClass, SmartLink } from "@/components/ui/primitives";
@@ -184,6 +184,11 @@ export function LeadForm() {
           setText((t) => ({ ...t, [f]: v }));
           clearError(f);
         }}
+        onBlur={(e) => {
+          if (f !== "whatsapp" || !e.target.value) return;
+          const r = leadFields.whatsapp.safeParse(e.target.value);
+          if (!r.success) setErrors((er) => ({ ...er, whatsapp: r.error.issues[0]?.message }));
+        }}
         aria-invalid={!!errors[f]}
         aria-describedby={errors[f] ? `${f}-erro` : undefined}
         className={`${inputCls} ${errors[f] ? "border-red-500" : "border-ink/15"}`}
@@ -246,8 +251,9 @@ export function LeadForm() {
         {textInput("nome", { type: "text", autoComplete: "name", placeholder: "Seu nome" })}
         {textInput("whatsapp", {
           type: "tel",
-          inputMode: "numeric",
-          autoComplete: "tel-national",
+          inputMode: "tel",
+          autoComplete: "tel",
+          maxLength: PHONE_MAX_LENGTH,
           placeholder: "(00) 00000-0000",
         })}
         {textInput("email", { type: "email", autoComplete: "email", placeholder: "voce@agencia.com.br" })}

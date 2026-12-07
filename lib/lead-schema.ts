@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { leadOptions } from "@/content/abs";
-import { PHONE_PATTERN } from "@/lib/phone";
+import { isValidBrPhone } from "@/lib/phone";
 import { ATTRIBUTION_KEYS } from "@/lib/utm";
 
 /**
@@ -19,7 +19,8 @@ export const leadFields = {
   whatsapp: z
     .string()
     .trim()
-    .regex(PHONE_PATTERN, "Informe o WhatsApp no formato (00) 00000-0000."),
+    .max(20, "Informe o WhatsApp no formato (00) 00000-0000.")
+    .refine(isValidBrPhone, "Informe o WhatsApp no formato (00) 00000-0000."),
   email: z
     .string()
     .trim()
